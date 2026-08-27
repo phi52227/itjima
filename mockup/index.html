@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잊지마 — 화면 목업</title>
+<style>
+/* ============================================================
+   Material 3 스타일 토큰
+   ============================================================ */
+:root{
+  --primary:#4E5AA8; --on-primary:#ffffff;
+  --primary-container:#DDE1FF; --on-primary-container:#001356;
+  --secondary-container:#DFE1F9; --on-secondary-container:#171B2C;
+  --tertiary:#8A5100; --tertiary-container:#FFDDB7; --on-tertiary-container:#2C1600;
+  --error:#BA1A1A; --error-container:#FFDAD6; --on-error-container:#410002;
+  --surface:#FBF8FF; --surface-1:#F5F2FA; --surface-2:#EFEDF4;
+  --surface-3:#E9E7EF; --surface-4:#E3E1E9;
+  --on-surface:#1A1B21; --on-surface-var:#45464F;
+  --outline:#767680; --outline-var:#C6C6D0;
+  --scrim:rgba(10,10,20,.45);
+  --shadow:0 1px 2px rgba(0,0,0,.10), 0 4px 12px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 20px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.08);
+}
+html[data-theme="dark"]{
+  --primary:#B7C4FF; --on-primary:#172B79;
+  --primary-container:#35429B; --on-primary-container:#DDE1FF;
+  --secondary-container:#424659; --on-secondary-container:#DFE1F9;
+  --tertiary:#FFB868; --tertiary-container:#693C00; --on-tertiary-container:#FFDDB7;
+  --error:#FFB4AB; --error-container:#93000A; --on-error-container:#FFDAD6;
+  --surface:#121318; --surface-1:#1A1B21; --surface-2:#1E1F25;
+  --surface-3:#292A2F; --surface-4:#34353A;
+  --on-surface:#E3E1E9; --on-surface-var:#C6C6D0;
+  --outline:#90909A; --outline-var:#45464F;
+  --scrim:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.3);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",
+    "Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+  background:var(--surface);color:var(--on-surface);
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s ease,color .25s ease;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+
+/* ============================================================
+   레이아웃
+   ============================================================ */
+.app{display:grid;grid-template-columns:288px 1fr;height:100vh;overflow:hidden}
+
+/* ---------- 사이드바 ---------- */
+.sidebar{
+  background:var(--surface-1);border-right:1px solid var(--outline-var);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:22px 20px 18px}
+.brand-mark{
+  width:40px;height:40px;border-radius:13px;flex:none;
+  background:var(--primary);color:var(--on-primary);
+  display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:-.5px;
+  box-shadow:var(--shadow);
+}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.brand-sub{font-size:12px;color:var(--on-surface-var);margin-top:2px}
+
+.nav{flex:1;overflow-y:auto;padding:4px 12px 16px}
+.nav::-webkit-scrollbar{width:8px}
+.nav::-webkit-scrollbar-thumb{background:var(--outline-var);border-radius:8px}
+.nav-group{margin-top:14px}
+.nav-group:first-child{margin-top:0}
+.nav-label{
+  font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--on-surface-var);padding:8px 16px 6px;opacity:.85;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 14px;border-radius:999px;font-size:13.5px;line-height:1.35;
+  color:var(--on-surface-var);transition:background .15s,color .15s;
+}
+.nav-item:hover{background:var(--surface-3)}
+.nav-item.active{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:600}
+.nav-idx{
+  font-size:11px;font-variant-numeric:tabular-nums;opacity:.6;
+  min-width:15px;text-align:right;flex:none;
+}
+.nav-item.active .nav-idx{opacity:.75}
+.pill{
+  font-size:10px;font-weight:700;letter-spacing:.3px;padding:2px 7px;border-radius:999px;
+  background:var(--tertiary-container);color:var(--on-tertiary-container);margin-left:auto;flex:none;
+}
+
+.side-foot{padding:14px 20px 18px;border-top:1px solid var(--outline-var)}
+.toggle{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:9px 12px;border-radius:12px;background:var(--surface-3);
+  font-size:13px;font-weight:600;transition:background .15s;
+}
+.toggle:hover{background:var(--surface-4)}
+.toggle svg{width:17px;height:17px;flex:none}
+.hint{font-size:11px;color:var(--on-surface-var);margin-top:10px;line-height:1.5;opacity:.8}
+kbd{
+  font:inherit;font-size:10px;padding:1px 5px;border-radius:4px;
+  background:var(--surface-4);border:1px solid var(--outline-var);
+}
+
+/* ---------- 스테이지 ---------- */
+.stage{
+  position:relative;overflow-y:auto;padding:40px 40px 56px;
+  display:flex;flex-direction:column;align-items:center;
+  background:
+    radial-gradient(900px 500px at 50% -10%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%),
+    var(--surface);
+}
+.stage-head{width:100%;max-width:560px;text-align:center;margin-bottom:26px}
+.stage-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;
+  letter-spacing:.6px;padding:5px 12px;border-radius:999px;
+  background:var(--surface-3);color:var(--on-surface-var);margin-bottom:12px;
+}
+.stage-title{font-size:25px;font-weight:700;letter-spacing:-.5px}
+.stage-desc{font-size:13.5px;color:var(--on-surface-var);line-height:1.65;margin-top:9px}
+
+/* ---------- 폰 프레임 ---------- */
+.phone{
+  position:relative;width:390px;height:844px;flex:none;
+  border-radius:52px;padding:11px;background:#08080c;
+  box-shadow:0 30px 70px rgba(0,0,0,.32), 0 0 0 2px rgba(255,255,255,.06) inset;
+}
+html[data-theme="dark"] .phone{box-shadow:0 30px 70px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.08) inset}
+.screen{
+  position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;
+  background:var(--surface);display:none;flex-direction:column;
+}
+.screen.active{display:flex}
+
+/* 상태바 */
+.statusbar{
+  height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px 0 30px;font-size:14px;font-weight:600;letter-spacing:-.2px;
+}
+.status-icons{display:flex;align-items:center;gap:6px}
+.status-icons svg{display:block}
+/* 홈 인디케이터 */
+.gesture{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:9px;
+  width:136px;height:5px;border-radius:99px;background:currentColor;opacity:.28;
+}
+
+/* 앱바 */
+.appbar{
+  height:62px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 18px;
+}
+.appbar h1{font-size:21px;font-weight:600;letter-spacing:-.3px;flex:1}
+.appbar.dialog h1{font-size:18px;font-weight:600;text-align:left}
+.icon-btn{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  color:var(--on-surface-var);transition:background .15s;
+}
+.icon-btn:hover{background:var(--surface-3)}
+.text-btn{
+  padding:9px 15px;border-radius:999px;font-size:14px;font-weight:600;color:var(--primary);
+  transition:background .15s;
+}
+.text-btn:hover{background:color-mix(in srgb, var(--primary) 12%, transparent)}
+.text-btn.danger{color:var(--error)}
+
+/* 스크롤 본문 */
+.body{flex:1;overflow-y:auto;padding:4px 16px 96px}
+.body::-webkit-scrollbar{width:0}
+
+/* ---------- 할 일 카드 ---------- */
+.todo{
+  display:flex;gap:13px;align-items:flex-start;cursor:pointer;
+  background:var(--surface-2);border-radius:18px;padding:15px 16px;margin-bottom:9px;
+  transition:background .15s;
+}
+.todo:hover{background:var(--surface-3)}
+.check{
+  width:21px;height:21px;border-radius:50%;border:2px solid var(--outline);
+  flex:none;margin-top:1px;display:grid;place-items:center;
+}
+.check.done{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.check.done svg{width:13px;height:13px}
+.todo-main{flex:1;min-width:0}
+.todo-title{font-size:15.5px;font-weight:500;letter-spacing:-.2px;line-height:1.4}
+.todo-meta{
+  display:flex;align-items:center;gap:5px;margin-top:6px;
+  font-size:12.5px;color:var(--on-surface-var);
+}
+.todo-meta svg{width:13px;height:13px;flex:none;opacity:.85}
+.snooze-chip{
+  display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+  background:var(--secondary-container);color:var(--on-secondary-container);
+  font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;
+}
+.snooze-chip svg{width:12px;height:12px}
+.todo.done .todo-title{text-decoration:line-through;color:var(--on-surface-var);opacity:.7}
+
+/* 완료 섹션 */
+.done-head{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:14px 6px 12px;margin-top:6px;font-size:13.5px;font-weight:600;
+  color:var(--on-surface-var);
+}
+.done-head svg{width:18px;height:18px;transition:transform .2s}
+.done-head.open svg{transform:rotate(180deg)}
+.divider{height:1px;background:var(--outline-var);margin:2px 6px}
+
+/* FAB */
+.fab{
+  position:absolute;right:18px;bottom:30px;width:60px;height:60px;border-radius:19px;
+  background:var(--primary-container);color:var(--on-primary-container);
+  display:grid;place-items:center;box-shadow:var(--shadow-lg);
+}
+.fab svg{width:25px;height:25px}
+
+/* 배너 */
+.banner{
+  display:flex;gap:12px;align-items:flex-start;margin:2px 0 14px;padding:14px 16px;
+  border-radius:16px;background:var(--tertiary-container);color:var(--on-tertiary-container);
+}
+.banner svg{width:19px;height:19px;flex:none;margin-top:1px}
+.banner p{font-size:13px;line-height:1.5;flex:1}
+.banner button{
+  font-size:12.5px;font-weight:700;margin-top:8px;color:inherit;
+  text-decoration:underline;text-underline-offset:3px;padding:0;
+}
+
+/* 빈 상태 */
+.empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 44px 80px;gap:6px;
+}
+.empty-art{
+  width:104px;height:104px;border-radius:32px;display:grid;place-items:center;
+  background:var(--surface-2);color:var(--on-surface-var);margin-bottom:16px;
+}
+.empty-art svg{width:46px;height:46px;opacity:.7}
+.empty h2{font-size:17px;font-weight:600;letter-spacing:-.3px}
+.empty p{font-size:13.5px;color:var(--on-surface-var);line-height:1.6;margin-top:4px}
+
+/* ---------- 폼 ---------- */
+.field-label{font-size:12.5px;font-weight:700;color:var(--on-surface-var);margin:22px 4px 9px;letter-spacing:.2px}
+.field-label:first-child{margin-top:8px}
+.textfield{
+  border:1.5px solid var(--outline);border-radius:13px;padding:15px 16px;
+  font-size:16px;line-height:1.4;background:transparent;
+}
+.textfield.focused{border-color:var(--primary);border-width:2px;padding:14px 15px}
+.textfield.error{border-color:var(--error);border-width:2px;padding:14px 15px}
+.textfield .placeholder{color:var(--on-surface-var);opacity:.75}
+.field-help{
+  display:flex;justify-content:space-between;gap:12px;
+  font-size:12px;color:var(--on-surface-var);margin:7px 5px 0;line-height:1.55;
+}
+.field-help.error-text{color:var(--error);font-weight:600}
+.counter{flex:none;font-variant-numeric:tabular-nums;opacity:.8}
+
+.outline-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  border:1.5px solid var(--outline);border-radius:13px;padding:14px;
+  font-size:14.5px;font-weight:600;color:var(--primary);
+}
+.outline-btn svg{width:18px;height:18px}
+
+.due-chip{
+  display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:13px;
+  background:var(--secondary-container);color:var(--on-secondary-container);
+  font-size:14.5px;font-weight:600;cursor:pointer;
+}
+.due-chip svg:first-child{width:18px;height:18px;flex:none}
+.due-chip .x{
+  margin-left:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb, currentColor 14%, transparent);
+}
+.due-chip .x svg{width:13px;height:13px}
+
+.note{
+  display:flex;gap:10px;background:var(--surface-2);border-radius:14px;
+  padding:13px 14px;margin-top:12px;
+}
+.note svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--on-surface-var)}
+.note p{font-size:12.5px;line-height:1.65;color:var(--on-surface-var)}
+
+.form-foot{
+  flex:none;padding:14px 16px 30px;border-top:1px solid var(--outline-var);
+  display:flex;justify-content:center;
+}
+
+/* ---------- 다이얼로그(날짜/시간 선택) ---------- */
+.scrim{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center;padding:20px}
+.dialog-card{
+  width:100%;background:var(--surface-3);border-radius:28px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.dp-head{padding:18px 24px 12px;border-bottom:1px solid var(--outline-var)}
+.dp-head .lbl{font-size:12px;font-weight:600;color:var(--on-surface-var);letter-spacing:.3px}
+.dp-head .val{font-size:31px;font-weight:400;letter-spacing:-.8px;margin-top:8px}
+.dp-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 4px}
+.dp-nav .m{font-size:14px;font-weight:600}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px 12px 12px}
+.dp-grid .dow{
+  height:34px;display:grid;place-items:center;font-size:11.5px;font-weight:700;
+  color:var(--on-surface-var);
+}
+.dp-grid .d{
+  height:40px;display:grid;place-items:center;font-size:13.5px;border-radius:50%;
+  font-variant-numeric:tabular-nums;
+}
+.dp-grid .d.sel{background:var(--primary);color:var(--on-primary);font-weight:700}
+.dp-grid .d.today{border:1.5px solid var(--primary);color:var(--primary);font-weight:700}
+.dp-grid .d.dim{opacity:.32}
+.dp-foot{display:flex;justify-content:flex-end;gap:6px;padding:8px 14px 16px}
+
+.tp-body{padding:30px 24px 18px;display:flex;flex-direction:column;align-items:center}
+.tp-fields{display:flex;align-items:center;gap:10px}
+.tp-box{
+  width:92px;height:76px;border-radius:14px;background:var(--secondary-container);color:var(--on-secondary-container);
+  display:grid;place-items:center;font-size:42px;font-weight:400;font-variant-numeric:tabular-nums;
+}
+.tp-colon{font-size:30px;font-weight:600;color:var(--on-surface-var)}
+.tp-ampm{display:flex;flex-direction:column;gap:6px;margin-left:8px}
+.tp-ampm-btn{
+  width:54px;padding:9px 0;border-radius:9px;border:1.5px solid var(--outline-var);
+  font-size:12.5px;font-weight:700;color:var(--on-surface-var);
+}
+.tp-ampm-btn.sel{background:var(--primary-container);color:var(--on-primary-container);border-color:transparent}
+.tp-hint{font-size:12px;color:var(--on-surface-var);margin-top:20px;text-align:center;line-height:1.6}
+
+/* 스낵바 */
+.snackbar{
+  position:absolute;left:16px;right:16px;bottom:26px;
+  background:var(--surface-4);color:var(--on-surface);
+  border-radius:14px;padding:15px 17px;font-size:13.5px;line-height:1.5;
+  box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;
+}
+.snackbar svg{width:17px;height:17px;flex:none;color:var(--error)}
+
+/* ---------- 온보딩 / 설정 ---------- */
+.onboard{flex:1;overflow-y:auto;padding:30px 26px 26px;display:flex;flex-direction:column}
+.onboard-art{
+  width:78px;height:78px;border-radius:26px;display:grid;place-items:center;
+  background:var(--primary-container);color:var(--on-primary-container);margin-bottom:22px;
+}
+.onboard-art svg{width:37px;height:37px}
+.onboard h2{font-size:25px;font-weight:700;letter-spacing:-.6px;line-height:1.3}
+.onboard .lead{font-size:14px;color:var(--on-surface-var);line-height:1.7;margin-top:12px}
+.perm{
+  background:var(--surface-2);border-radius:18px;padding:17px 17px 15px;margin-top:14px;
+}
+.perm-top{display:flex;gap:11px;align-items:center}
+.perm-ico{
+  width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:var(--surface-4);color:var(--on-surface-var);
+}
+.perm-ico svg{width:18px;height:18px}
+.perm h3{font-size:14.5px;font-weight:600;letter-spacing:-.2px}
+.perm .req{font-size:11px;font-weight:700;color:var(--primary);margin-top:2px}
+.perm .opt{font-size:11px;font-weight:700;color:var(--on-surface-var);margin-top:2px;opacity:.85}
+.perm p{font-size:12.5px;color:var(--on-surface-var);line-height:1.65;margin:11px 0 13px}
+.filled-btn{
+  width:100%;background:var(--primary);color:var(--on-primary);
+  border-radius:999px;padding:12px;font-size:14px;font-weight:700;
+}
+.tonal-btn{
+  width:100%;background:var(--surface-4);color:var(--on-surface);
+  border-radius:999px;padding:12px;font-size:14px;font-weight:700;
+}
+
+/* ---------- 잠금화면 ---------- */
+.lock{
+  background:
+    radial-gradient(560px 360px at 78% 8%, rgba(120,140,255,.34), transparent 62%),
+    radial-gradient(520px 420px at 12% 88%, rgba(255,150,90,.20), transparent 60%),
+    linear-gradient(168deg,#171a2e 0%,#0d0f1c 52%,#08090f 100%);
+  color:#fff;
+}
+.lock .statusbar{color:rgba(255,255,255,.95)}
+.lock-clock{flex:none;text-align:center;padding:16px 0 4px}
+.lock-lockicon{opacity:.6;margin-bottom:12px}
+.lock-lockicon svg{width:17px;height:17px}
+.lock-time{font-size:74px;font-weight:300;letter-spacing:-3px;line-height:1;font-variant-numeric:tabular-nums}
+.lock-date{font-size:14.5px;opacity:.78;margin-top:9px;font-weight:500}
+.notis{flex:1;overflow-y:auto;padding:26px 12px 0;display:flex;flex-direction:column;gap:9px}
+.noti{
+  background:rgba(30,32,46,.72);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  border:1px solid rgba(255,255,255,.10);border-radius:24px;overflow:hidden;
+}
+.noti-head{display:flex;align-items:center;gap:8px;padding:13px 16px 0;font-size:12px;opacity:.72;cursor:pointer}
+.noti-app{
+  width:17px;height:17px;border-radius:6px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:9px;font-weight:800;flex:none;
+}
+html[data-theme="dark"] .noti-app{color:var(--on-primary)}
+.noti-body{padding:7px 16px 14px;cursor:pointer}
+.noti-title{font-size:15.5px;font-weight:600;letter-spacing:-.2px;line-height:1.45}
+.noti-sub{font-size:12.5px;opacity:.66;margin-top:4px}
+.noti-actions{display:flex;border-top:1px solid rgba(255,255,255,.10)}
+.noti-actions button{
+  flex:1;padding:13px 0;font-size:13.5px;font-weight:700;color:#B7C4FF;
+}
+.noti-actions button+button{border-left:1px solid rgba(255,255,255,.10)}
+.lock-foot{
+  flex:none;display:flex;justify-content:space-between;align-items:center;
+  padding:0 46px 34px;
+}
+.lock-btn{
+  width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.lock-btn svg{width:21px;height:21px}
+.lock .gesture{color:#fff}
+
+/* ---------- 알림 트레이(당겨서 보기) ---------- */
+.tray{background:var(--surface)}
+.tray-drag{width:36px;height:4px;border-radius:99px;background:var(--outline-var);margin:2px auto 16px}
+.tray-quick{display:flex;gap:10px;padding:0 20px 22px}
+.qbtn{
+  width:52px;height:52px;border-radius:26px;flex:none;
+  background:var(--primary-container);color:var(--on-primary-container);
+  display:grid;place-items:center;
+}
+.qbtn svg{width:22px;height:22px}
+.qbtn.off{background:var(--surface-3);color:var(--on-surface-var)}
+.tray-clock{padding:0 22px 20px}
+.tray-time{font-size:42px;font-weight:400;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.tray-date{font-size:13px;color:var(--on-surface-var);margin-top:3px;font-weight:500}
+.tray-list{flex:1;overflow-y:auto;padding:0 14px 20px}
+.tray-section{display:flex;justify-content:space-between;align-items:center;padding:2px 8px 12px}
+.tray-section span{font-size:12px;font-weight:700;color:var(--on-surface-var);letter-spacing:.4px}
+.tray-clear{font-size:12px;font-weight:700;color:var(--primary)}
+.noti2{background:var(--surface-2);border-radius:20px;overflow:hidden;margin-bottom:9px}
+.noti2-head{display:flex;align-items:center;gap:8px;padding:12px 15px 0;font-size:11.5px;color:var(--on-surface-var);cursor:pointer}
+.noti2-app{
+  width:16px;height:16px;border-radius:5px;flex:none;
+  background:var(--primary);color:var(--on-primary);
+  display:grid;place-items:center;font-size:8.5px;font-weight:800;
+}
+.noti2-body{padding:6px 15px 13px;cursor:pointer}
+.noti2-title{font-size:14.5px;font-weight:600;color:var(--on-surface);line-height:1.4}
+.noti2-sub{font-size:12px;color:var(--on-surface-var);margin-top:3px}
+.noti2-actions{display:flex;border-top:1px solid var(--outline-var)}
+.noti2-actions button{flex:1;padding:12px 0;font-size:13px;font-weight:700;color:var(--primary)}
+.noti2-actions button+button{border-left:1px solid var(--outline-var)}
+
+/* ---------- 리마인드 확인(알림을 눌렀을 때) ---------- */
+.alert-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:38px 28px 20px;overflow-y:auto}
+.alert-badge{
+  font-size:11.5px;font-weight:700;letter-spacing:.5px;color:var(--on-surface-var);
+  background:var(--surface-3);padding:6px 14px;border-radius:999px;margin-bottom:26px;
+}
+.alert-icon{
+  width:86px;height:86px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);
+  display:grid;place-items:center;margin-bottom:20px;
+}
+.alert-icon svg{width:38px;height:38px}
+.alert-title{font-size:25px;font-weight:700;letter-spacing:-.5px;text-align:center;line-height:1.3}
+.alert-sub{font-size:15.5px;color:var(--on-surface-var);margin-top:5px;font-weight:500}
+.alert-meta{font-size:12px;color:var(--on-surface-var);opacity:.75;margin-top:12px;text-align:center;line-height:1.6}
+.alert-done{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  background:var(--primary);color:var(--on-primary);border-radius:999px;
+  padding:16px;font-size:15px;font-weight:700;margin-top:30px;
+}
+.alert-done svg{width:19px;height:19px}
+.alert-snooze-label{font-size:12px;font-weight:700;color:var(--on-surface-var);letter-spacing:.4px;margin:26px 0 12px;align-self:flex-start}
+.alert-snooze-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.alert-chip{
+  border:1.5px solid var(--outline-var);border-radius:13px;padding:13px 0;
+  font-size:14px;font-weight:600;color:var(--on-surface);text-align:center;transition:background .15s;
+}
+.alert-chip:hover{background:var(--surface-2)}
+.alert-chip.wide{grid-column:1 / -1}
+
+/* 스테이지 하단 메모 */
+.stage-foot{
+  width:100%;max-width:430px;margin-top:24px;font-size:12px;line-height:1.75;
+  color:var(--on-surface-var);text-align:center;
+}
+@media (max-width:1080px){
+  .app{grid-template-columns:250px 1fr}
+  .stage{padding:28px 20px 40px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ============ 사이드바 ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">잊</div>
+      <div>
+        <div class="brand-name">잊지마</div>
+        <div class="brand-sub">화면 목업 · MVP</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="side-foot">
+      <button class="toggle" id="themeBtn">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
+        <span id="themeLabel">다크 모드로 보기</span>
+      </button>
+      <p class="hint"><kbd>↑</kbd> <kbd>↓</kbd> 키로 화면을 넘기거나, 폰 화면 안의 요소를 직접 눌러서 이동할 수 있어요.</p>
+    </div>
+  </aside>
+
+  <!-- ============ 스테이지 ============ -->
+  <main class="stage">
+    <div class="stage-head">
+      <div class="stage-eyebrow" id="eyebrow">PRD 4.1</div>
+      <h2 class="stage-title" id="title">홈 — 기본</h2>
+      <p class="stage-desc" id="desc"></p>
+    </div>
+
+    <div class="phone">
+
+      <!-- ══════════ 1. 홈 — 기본 ══════════ -->
+      <section class="screen active" data-screen="home-default">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z" opacity=".95"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar"><h1>잊지마</h1><button class="icon-btn" data-goto="settings" title="설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg></button></div>
+        <div class="body">
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">과제 제출하기</div>
+              <div class="todo-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                오늘 오후 7:00
+              </div>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">병원 예약 확인하기</div>
+              <div class="todo-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                8월 29일 (토) 오전 10:00
+              </div>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">설거지</div></div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">가방 챙기기</div></div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">할머니한테 전화하기</div></div>
+          </div>
+
+          <div class="divider"></div>
+          <button class="done-head">
+            완료됨 (2)
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <button class="fab" data-goto="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 2. 홈 — 빈 상태 ══════════ -->
+      <section class="screen" data-screen="home-empty">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar"><h1>잊지마</h1><button class="icon-btn" data-goto="settings" title="설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg></button></div>
+        <div class="empty">
+          <div class="empty-art">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.4"/><path d="M9 12.5h6M9 16.5h4"/></svg>
+          </div>
+          <h2>아직 등록한 할 일이 없어요</h2>
+          <p>+ 버튼을 눌러 첫 할 일을 추가해보세요.<br>마감 시각은 몰라도 괜찮아요.</p>
+        </div>
+        <button class="fab" data-goto="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 3. 홈 — 알림 권한 배너 ══════════ -->
+      <section class="screen" data-screen="home-banner">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar"><h1>잊지마</h1><button class="icon-btn" data-goto="settings" title="설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg></button></div>
+        <div class="body">
+          <div class="banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="m2 2 20 20"/></svg>
+            <div>
+              <p>알림이 꺼져 있어 리마인드를 받을 수 없어요.</p>
+              <button data-goto="settings">설정 열기</button>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">과제 제출하기</div>
+              <div class="todo-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                오늘 오후 7:00
+              </div>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">설거지</div></div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">가방 챙기기</div></div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">할머니한테 전화하기</div></div>
+          </div>
+        </div>
+        <button class="fab" data-goto="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 4. 홈 — 완료 섹션 펼침 ══════════ -->
+      <section class="screen" data-screen="home-done">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar"><h1>잊지마</h1><button class="icon-btn" data-goto="settings" title="설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg></button></div>
+        <div class="body">
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">과제 제출하기</div>
+              <div class="todo-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                오늘 오후 7:00
+              </div>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">설거지</div></div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">할머니한테 전화하기</div></div>
+          </div>
+
+          <div class="divider"></div>
+          <button class="done-head open">
+            완료됨 (2)
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="todo done" data-goto="edit">
+            <div class="check done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></div>
+            <div class="todo-main"><div class="todo-title">가방 챙기기</div></div>
+          </div>
+          <div class="todo done" data-goto="edit">
+            <div class="check done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></div>
+            <div class="todo-main"><div class="todo-title">쓰레기 버리기</div></div>
+          </div>
+        </div>
+        <button class="fab" data-goto="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 5. 홈 — 스누즈 중 ══════════ -->
+      <section class="screen" data-screen="home-snooze">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar"><h1>잊지마</h1><button class="icon-btn" data-goto="settings" title="설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg></button></div>
+        <div class="body">
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">과제 제출하기</div>
+              <div class="todo-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                오늘 오후 7:00
+              </div>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">설거지</div>
+              <span class="snooze-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 1.5M9 2h6"/></svg>
+                다시 알림: 오후 3:10
+              </span>
+            </div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main"><div class="todo-title">가방 챙기기</div></div>
+          </div>
+          <div class="todo" data-goto="edit">
+            <div class="check"></div>
+            <div class="todo-main">
+              <div class="todo-title">할머니한테 전화하기</div>
+              <span class="snooze-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 1.5M9 2h6"/></svg>
+                다시 알림: 내일 오전 9:00
+              </span>
+            </div>
+          </div>
+        </div>
+        <button class="fab" data-goto="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 6. 할 일 추가 ══════════ -->
+      <section class="screen" data-screen="add">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h1>할 일 추가</h1>
+          <button class="text-btn" data-goto="home-default">저장</button>
+        </div>
+        <div class="body">
+          <div class="field-label">할 일</div>
+          <div class="textfield focused"><span class="placeholder">무엇을 해야 하나요?</span></div>
+          <div class="field-help"><span></span><span class="counter">0 / 50</span></div>
+
+          <div class="field-label">마감 시각 <span style="font-weight:500;opacity:.75">(선택)</span></div>
+          <button class="outline-btn" data-goto="picker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            마감 시각 추가
+          </button>
+
+          <div class="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <p>마감 시각을 비워두면 저장 후 <b>30분 · 1시간 · 3시간</b> 뒤에 “했는지” 확인 알림이 와요. 마지막으로 다음 날 아침 9시에 한 번 더 알려드려요.</p>
+          </div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 7. 할 일 수정 ══════════ -->
+      <section class="screen" data-screen="edit">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h1>할 일 수정</h1>
+          <button class="text-btn" data-goto="home-default">저장</button>
+        </div>
+        <div class="body">
+          <div class="field-label">할 일</div>
+          <div class="textfield">과제 제출하기</div>
+          <div class="field-help"><span></span><span class="counter">6 / 50</span></div>
+
+          <div class="field-label">마감 시각 <span style="font-weight:500;opacity:.75">(선택)</span></div>
+          <div class="due-chip" data-goto="picker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            오늘 (목) 오후 7:00
+            <span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+          </div>
+
+          <div class="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <p>스누즈는 이 화면에 없어요. 알림을 직접 눌렀을 때 뜨는 “리마인드 확인” 화면에서 처리해요.</p>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="text-btn danger" data-goto="home-default">이 할 일 삭제</button>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 8. 마감 시각 선택 — 날짜 ══════════ -->
+      <section class="screen" data-screen="picker">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h1>할 일 추가</h1>
+          <button class="text-btn" data-goto="home-default">저장</button>
+        </div>
+        <div class="body">
+          <div class="field-label">할 일</div>
+          <div class="textfield">병원 예약 확인하기</div>
+          <div class="field-label">마감 시각 <span style="font-weight:500;opacity:.75">(선택)</span></div>
+          <button class="outline-btn" data-goto="picker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            마감 시각 추가
+          </button>
+        </div>
+
+        <div class="scrim">
+          <div class="dialog-card">
+            <div class="dp-head">
+              <div class="lbl">날짜 선택</div>
+              <div class="val">8월 29일 (토)</div>
+            </div>
+            <div class="dp-nav">
+              <button class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="m">2026년 8월</span>
+              <button class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+            <div class="dp-grid">
+              <span class="dow">일</span><span class="dow">월</span><span class="dow">화</span><span class="dow">수</span><span class="dow">목</span><span class="dow">금</span><span class="dow">토</span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span class="d">1</span>
+              <span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span>
+              <span class="d">9</span><span class="d">10</span><span class="d">11</span><span class="d">12</span><span class="d">13</span><span class="d">14</span><span class="d">15</span>
+              <span class="d dim">16</span><span class="d dim">17</span><span class="d dim">18</span><span class="d dim">19</span><span class="d dim">20</span><span class="d dim">21</span><span class="d dim">22</span>
+              <span class="d">23</span><span class="d">24</span><span class="d">25</span><span class="d">26</span><span class="d today">27</span><span class="d">28</span><span class="d sel">29</span>
+              <span class="d">30</span><span class="d">31</span>
+            </div>
+            <div class="dp-foot">
+              <button class="text-btn" data-goto="add">취소</button>
+              <button class="text-btn" data-goto="time">다음</button>
+            </div>
+          </div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 9. 마감 시각 선택 — 시간 ══════════ -->
+      <section class="screen" data-screen="time">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h1>할 일 추가</h1>
+          <button class="text-btn" data-goto="home-default">저장</button>
+        </div>
+        <div class="body">
+          <div class="field-label">할 일</div>
+          <div class="textfield">병원 예약 확인하기</div>
+          <div class="field-label">마감 시각 <span style="font-weight:500;opacity:.75">(선택)</span></div>
+          <div class="due-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            8월 29일 (토)
+          </div>
+        </div>
+
+        <div class="scrim">
+          <div class="dialog-card">
+            <div class="dp-head">
+              <div class="lbl">시간 선택 · 8월 29일 (토)</div>
+            </div>
+            <div class="tp-body">
+              <div class="tp-fields">
+                <div class="tp-box">10</div>
+                <div class="tp-colon">:</div>
+                <div class="tp-box">00</div>
+                <div class="tp-ampm">
+                  <button class="tp-ampm-btn sel">오전</button>
+                  <button class="tp-ampm-btn">오후</button>
+                </div>
+              </div>
+              <p class="tp-hint">현재 시각(오늘 오후 2:14) 이후로만 선택할 수 있어요.<br>과거 시각을 선택하면 저장 시 안내 메시지가 떠요.</p>
+            </div>
+            <div class="dp-foot">
+              <button class="text-btn" data-goto="picker">이전</button>
+              <button class="text-btn" data-goto="edit">확인</button>
+            </div>
+          </div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 10. 마감 시각 — 과거 시각 에러 ══════════ -->
+      <section class="screen" data-screen="error">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h1>할 일 추가</h1>
+          <button class="text-btn" data-goto="home-default">저장</button>
+        </div>
+        <div class="body">
+          <div class="field-label">할 일</div>
+          <div class="textfield">약 먹기</div>
+          <div class="field-help"><span></span><span class="counter">4 / 50</span></div>
+
+          <div class="field-label">마감 시각 <span style="font-weight:500;opacity:.75">(선택)</span></div>
+          <div class="textfield error" style="display:flex;align-items:center;gap:10px;color:var(--error);font-weight:600">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            오늘 (목) 오후 1:00
+          </div>
+          <div class="field-help error-text">
+            <span>지난 시각은 마감으로 정할 수 없어요.</span>
+          </div>
+        </div>
+        <div class="snackbar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
+          현재 시각(오후 2:14) 이후로 다시 선택해주세요.
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 11. 알림 권한 안내 (최초 실행) ══════════ -->
+      <section class="screen" data-screen="onboarding">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="onboard">
+          <div class="onboard-art">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+          </div>
+          <h2>알림을 켜주세요</h2>
+          <p class="lead">‘잊지마’는 적어둔 할 일을 제때 다시 띄워주는 앱이에요. 알림이 꺼져 있으면 아무것도 알려드릴 수 없어요.</p>
+
+          <div class="perm">
+            <div class="perm-top">
+              <div class="perm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div>
+              <div>
+                <h3>알림 권한</h3>
+                <div class="req">필수</div>
+              </div>
+            </div>
+            <p>마감 시각과 확인 리마인드를 보내드리려면 알림 권한이 필요해요.</p>
+            <button class="filled-btn" data-goto="home-default">허용하기</button>
+          </div>
+
+          <div class="perm">
+            <div class="perm-top">
+              <div class="perm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="11" rx="3"/><path d="M22 11v3"/><path d="m11 9.5-2 3h3l-2 3"/></svg></div>
+              <div>
+                <h3>배터리 최적화 예외</h3>
+                <div class="opt">권장</div>
+              </div>
+            </div>
+            <p>절전 기능 때문에 알림이 늦게 올 수 있어요. 예외로 설정하면 정확한 시각에 알려드려요.</p>
+            <button class="tonal-btn" title="실제 앱에서는 시스템 설정 화면으로 이동합니다">설정 열기</button>
+          </div>
+
+          <div style="flex:1;min-height:16px"></div>
+          <div style="text-align:center;padding-bottom:6px">
+            <button class="text-btn" data-goto="home-default">나중에 하기</button>
+          </div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 12. 권한 · 배터리 설정 (재방문) ══════════ -->
+      <section class="screen" data-screen="settings">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h1>권한 · 배터리 설정</h1>
+          <span style="width:44px;flex:none"></span>
+        </div>
+        <div class="onboard" style="padding-top:14px">
+          <div class="perm" style="margin-top:0">
+            <div class="perm-top">
+              <div class="perm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div>
+              <div>
+                <h3>알림 권한</h3>
+                <div class="opt">허용됨</div>
+              </div>
+            </div>
+            <p>알림이 정상적으로 켜져 있어요. 문제가 있다면 시스템 설정에서 다시 확인할 수 있어요.</p>
+            <button class="tonal-btn" title="실제 앱에서는 시스템 설정 화면으로 이동합니다">시스템 설정에서 확인</button>
+          </div>
+
+          <div class="perm">
+            <div class="perm-top">
+              <div class="perm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="11" rx="3"/><path d="M22 11v3"/><path d="m11 9.5-2 3h3l-2 3"/></svg></div>
+              <div>
+                <h3>배터리 최적화 예외</h3>
+                <div class="opt">권장</div>
+              </div>
+            </div>
+            <p>절전 기능 때문에 알림이 늦게 올 수 있어요. 예외로 설정하면 정확한 시각에 알려드려요.</p>
+            <button class="filled-btn" title="실제 앱에서는 시스템 설정 화면으로 이동합니다">설정 열기</button>
+          </div>
+
+          <div style="flex:1;min-height:16px"></div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 13. 알림 — 잠금화면 ══════════ -->
+      <section class="screen lock" data-screen="notification">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".55"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".55"/></svg>
+          </span>
+        </div>
+
+        <div class="lock-clock">
+          <div class="lock-lockicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <div class="lock-time">2:14</div>
+          <div class="lock-date">8월 27일 목요일</div>
+        </div>
+
+        <div class="notis">
+          <div class="noti">
+            <div class="noti-head" data-goto="alert"><span class="noti-app">잊</span> 잊지마 · 지금</div>
+            <div class="noti-body" data-goto="alert">
+              <div class="noti-title">설거지 했나요?</div>
+            </div>
+            <div class="noti-actions">
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">완료</button>
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">10분 스누즈</button>
+            </div>
+          </div>
+
+          <div class="noti">
+            <div class="noti-head" data-goto="alert"><span class="noti-app">잊</span> 잊지마 · 14분 전</div>
+            <div class="noti-body" data-goto="alert">
+              <div class="noti-title">곧 과제 제출하기 할 시간이에요</div>
+              <div class="noti-sub">마감 오후 7:00</div>
+            </div>
+            <div class="noti-actions">
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">완료</button>
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">10분 스누즈</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-foot">
+          <div class="lock-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 2a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1h6c0-.4.1-.8.5-1.1A6 6 0 0 0 12 2Z"/></svg></div>
+          <div class="lock-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h2.5l1.5-2h8l1.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.4"/></svg></div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 14. 알림 — 트레이(당겨서 보기) ══════════ -->
+      <section class="screen tray" data-screen="tray">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="tray-drag"></div>
+        <div class="tray-quick">
+          <div class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M8.5 16a6 6 0 0 1 7 0"/><path d="M12 20h.01"/></svg></div>
+          <div class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11L12 22V2l5.5 5.5-11 11"/></svg></div>
+          <div class="qbtn off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6l1 5.5-2.5 2V21a1.5 1.5 0 0 1-3 0v-11.5l-2.5-2Z"/></svg></div>
+          <div class="qbtn off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M4.6 6.6l1.4 1.4M18 16l1.4 1.4M3.5 12h2M18.5 12h2M4.6 17.4 6 16M18 8l1.4-1.4"/></svg></div>
+        </div>
+        <div class="tray-clock">
+          <div class="tray-time">2:14</div>
+          <div class="tray-date">8월 27일 목요일</div>
+        </div>
+        <div class="tray-list">
+          <div class="tray-section">
+            <span>알림</span>
+            <button class="tray-clear">전체 지우기</button>
+          </div>
+          <div class="noti2">
+            <div class="noti2-head" data-goto="alert"><span class="noti2-app">잊</span> 잊지마 · 지금</div>
+            <div class="noti2-body" data-goto="alert">
+              <div class="noti2-title">설거지 했나요?</div>
+            </div>
+            <div class="noti2-actions">
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">완료</button>
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">10분 스누즈</button>
+            </div>
+          </div>
+          <div class="noti2">
+            <div class="noti2-head" data-goto="alert"><span class="noti2-app">잊</span> 잊지마 · 14분 전</div>
+            <div class="noti2-body" data-goto="alert">
+              <div class="noti2-title">곧 과제 제출하기 할 시간이에요</div>
+              <div class="noti2-sub">마감 오후 7:00</div>
+            </div>
+            <div class="noti2-actions">
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">완료</button>
+              <button title="이 버튼은 앱을 열지 않고 바로 처리됩니다">10분 스누즈</button>
+            </div>
+          </div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+      <!-- ══════════ 15. 리마인드 확인 (알림을 눌렀을 때) ══════════ -->
+      <section class="screen" data-screen="alert">
+        <div class="statusbar">
+          <span>2:14</span>
+          <span class="status-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 1 4.4a10 10 0 0 1 14 0L8 11.2Z"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="20" height="10.4" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="appbar dialog">
+          <button class="icon-btn" data-goto="home-default"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <span></span>
+          <span style="width:44px;flex:none"></span>
+        </div>
+        <div class="alert-body">
+          <div class="alert-badge">잊지마 리마인드</div>
+          <div class="alert-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+          </div>
+          <h2 class="alert-title">설거지</h2>
+          <p class="alert-sub">했나요?</p>
+          <p class="alert-meta">마감 시각 없음 · 저장한 지 3시간 지남</p>
+
+          <button class="alert-done" data-goto="home-default">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+            완료했어요
+          </button>
+
+          <div class="alert-snooze-label">다시 알림 미루기</div>
+          <div class="alert-snooze-grid">
+            <button class="alert-chip" data-goto="home-default">5분</button>
+            <button class="alert-chip" data-goto="home-default">10분</button>
+            <button class="alert-chip" data-goto="home-default">30분</button>
+            <button class="alert-chip" data-goto="home-default">1시간</button>
+            <button class="alert-chip wide" data-goto="home-default">내일 아침</button>
+          </div>
+        </div>
+        <div class="gesture"></div>
+      </section>
+
+    </div>
+
+    <p class="stage-foot" id="stageFoot"></p>
+  </main>
+</div>
+
+<script>
+const SCREENS = [
+  { group:'홈 (할 일 목록)', items:[
+    { id:'home-default', name:'기본 — 할 일 목록', prd:'PRD 4.1 · 5.10',
+      desc:'마감 있는 항목이 마감 임박순으로 먼저, 마감 없는 항목이 등록 오래된 순으로 이어집니다.',
+      foot:'“지금 급한 일” 강조는 MVP 범위에서 제외됐기 때문에, 마감이 임박했더라도 색상으로 강조하지 않고 시각만 담백하게 표시합니다. 항목을 누르면 수정 화면으로, 우측 상단 아이콘을 누르면 설정 화면으로 이동합니다.' },
+    { id:'home-empty', name:'빈 상태', prd:'PRD 4.1',
+      desc:'할 일이 하나도 없을 때의 화면입니다.',
+      foot:'“마감 시각은 몰라도 괜찮아요”를 함께 안내해, 마감 없이도 등록할 수 있다는 점을 첫 화면에서 알립니다.' },
+    { id:'home-banner', name:'알림 권한 배너',
+      prd:'PRD 8.3',
+      desc:'알림 권한이 꺼져 있는 동안 목록 상단에 계속 노출되는 배너입니다.',
+      foot:'권한이 없어도 추가·수정·완료 기능은 그대로 쓸 수 있고, 알림만 오지 않습니다. “설정 열기”를 누르면 설정 화면으로 이동합니다.' },
+    { id:'home-done', name:'완료 섹션 펼침', prd:'PRD 4.1 · 5.8',
+      desc:'완료된 항목은 목록 하단에 접힌 상태로 모아두고, 탭하면 펼쳐집니다.',
+      foot:'완료 항목의 체크를 다시 해제하면 미완료로만 돌아가고, 지난 알림이 자동으로 재예약되지는 않습니다 (PRD 5.8).' },
+    { id:'home-snooze', name:'스누즈 중인 항목', prd:'PRD 5.7',
+      desc:'스누즈한 할 일에는 다시 알림이 올 시각이 표시됩니다.',
+      foot:'오늘 안이면 시각만(“오후 3:10”), 오늘이 아니면 날짜 구분을 함께(“내일 오전 9:00”) 표시합니다. 시각이 지나면 표시는 자동으로 사라집니다.' },
+  ]},
+  { group:'할 일 편집', items:[
+    { id:'add', name:'할 일 추가', prd:'PRD 4.2 · 5.1',
+      desc:'제목만 입력해도 저장할 수 있고, 마감 시각은 선택 입력입니다.',
+      foot:'추가 모드에는 삭제 버튼이 없습니다. 아직 삭제할 대상이 없기 때문입니다. “마감 시각 추가”를 누르면 날짜 선택으로 이어집니다.' },
+    { id:'edit', name:'할 일 수정', prd:'PRD 4.2 · 5.8',
+      desc:'기존 항목을 수정하는 화면. 제목과 마감 시각만 다룹니다.',
+      foot:'스누즈는 이 화면에 두지 않기로 했습니다. “지금 울리고 있지 않은 알림을 미룬다”는 게 어색해서, 스누즈는 알림을 직접 눌렀을 때 뜨는 “리마인드 확인” 화면으로 옮겼습니다.' },
+    { id:'picker', name:'마감 시각 선택 — 날짜', prd:'PRD 4.2 · 5.1',
+      desc:'날짜와 시간을 모두 선택할 수 있습니다. 오늘이 아닌 며칠 뒤 마감도 지정할 수 있습니다.',
+      foot:'테두리로 표시된 27일이 오늘, 채워진 29일이 선택한 날짜입니다. “다음”을 누르면 시간 선택 화면으로 이어집니다.' },
+    { id:'time', name:'마감 시각 선택 — 시간', prd:'PRD 4.2 · 5.1',
+      desc:'날짜를 고른 다음 이어지는 시간 선택 단계입니다.',
+      foot:'시·분과 오전/오후를 선택합니다. “확인”을 누르면 수정 화면으로 돌아가고, 선택한 시각이 칩 형태로 반영됩니다.' },
+    { id:'error', name:'과거 시각 입력 에러', prd:'PRD 4.2',
+      desc:'현재 시각보다 과거인 마감 시각은 저장할 수 없습니다.',
+      foot:'입력 필드 자체를 에러 상태로 바꾸고, 저장을 시도하면 스낵바로 한 번 더 알려줍니다.' },
+  ]},
+  { group:'권한 · 설정', items:[
+    { id:'onboarding', name:'알림 권한 안내 (최초 실행)', prd:'PRD 4.3',
+      desc:'최초 실행 시 1회 자동으로 노출됩니다. 알림 권한은 필수, 배터리 최적화 예외는 권장입니다.',
+      foot:'정확한 알람은 USE_EXACT_ALARM으로 설치 시 자동 부여되므로 별도 요청 절차가 없습니다 (tech.md 8.2). “나중에 하기”는 이 최초 실행 화면에만 있습니다.' },
+    { id:'settings', name:'권한 · 배터리 설정 (재방문)', prd:'PRD 4.1 · 4.3 · 8.3',
+      desc:'홈 화면 우측 상단 설정 아이콘이나 알림 권한 배너를 눌러 언제든 다시 열 수 있는 화면입니다.',
+      foot:'최초 온보딩과 레이아웃은 같지만, “환영” 톤과 “나중에 하기” 버튼을 빼고 담백하게 재구성했습니다. 알림 권한은 이미 “허용됨”으로 표시되고, 배터리 최적화 예외를 나중에 다시 켜고 싶을 때 유용합니다.' },
+  ]},
+  { group:'알림', items:[
+    { id:'notification', name:'잠금화면 알림', prd:'PRD 5.6 · 5.9', badge:'핵심',
+      desc:'앱을 열지 않고 알림에서 바로 완료·스누즈할 수 있는, 이 앱에서 가장 중요한 화면입니다.',
+      foot:'위쪽은 확인 알림 문구(“{제목} 했나요?”), 아래쪽은 사전 알림 문구(“곧 {제목} 할 시간이에요”)입니다. 문구는 준비된 문장 중 무작위로 선택됩니다. 버튼을 누르면 즉시 처리되고, 본문을 누르면 “리마인드 확인” 화면이 열립니다.' },
+    { id:'tray', name:'알림 트레이 (당겨서 보기)', prd:'PRD 5.6 · 5.9',
+      desc:'상태 표시줄을 아래로 당기면 나오는 알림 목록입니다. 잠금화면과 완전히 같은 알림이 다른 위치에도 자동으로 뜨는 것을 보여줍니다.',
+      foot:'잠금화면은 항상 어두운 유리 느낌으로 고정해뒀지만, 알림 트레이는 실제 안드로이드처럼 라이트/다크 테마를 그대로 따라갑니다. 왼쪽 아래 테마 토글로 바꿔보시면 차이가 보입니다.' },
+    { id:'alert', name:'리마인드 확인 (알림을 눌렀을 때)', prd:'PRD 5.6 · 5.7', badge:'신규',
+      desc:'완료·스누즈 버튼이 아니라 알림 본문을 탭했을 때 열리는 전용 화면입니다. 보통의 기상 알람 앱처럼, 이 리마인드 하나에만 집중할 수 있게 별도 화면으로 분리했습니다.',
+      foot:'스누즈 5개 옵션(5분/10분/30분/1시간/내일 아침)이 전부 여기에 있습니다. 알림 버튼의 “10분”도 일관성을 위해 다시 포함했습니다. 할 일 자체를 수정하고 싶으면 홈 목록에서 따로 찾아 들어가야 합니다 — 이 화면과 “수정”은 의도적으로 분리했습니다.' },
+  ]},
+];
+
+const flat = SCREENS.flatMap(g => g.items);
+const nav = document.getElementById('nav');
+let idx = 1;
+
+SCREENS.forEach(g => {
+  const wrap = document.createElement('div');
+  wrap.className = 'nav-group';
+  wrap.innerHTML = `<div class="nav-label">${g.group}</div>`;
+  g.items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'nav-item';
+    b.dataset.id = it.id;
+    b.innerHTML = `<span class="nav-idx">${idx++}</span><span>${it.name}</span>` +
+                  (it.badge ? `<span class="pill">${it.badge}</span>` : '');
+    b.addEventListener('click', () => select(it.id));
+    wrap.appendChild(b);
+  });
+  nav.appendChild(wrap);
+});
+
+function select(id){
+  const item = flat.find(s => s.id === id);
+  if (!item) return;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.id === id));
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === id));
+  document.getElementById('eyebrow').textContent = item.prd;
+  document.getElementById('title').textContent = item.name;
+  document.getElementById('desc').textContent = item.desc;
+  document.getElementById('stageFoot').textContent = item.foot || '';
+  try { localStorage.setItem('itjima-screen', id); } catch(e) {}
+}
+
+/* 폰 화면 안의 요소를 눌러서 화면 전환 (data-goto) */
+document.querySelectorAll('[data-goto]').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    select(el.dataset.goto);
+  });
+});
+
+/* 테마 토글 */
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>';
+const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>';
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeIcon').innerHTML = t === 'dark' ? SUN : MOON;
+  document.getElementById('themeLabel').textContent = t === 'dark' ? '라이트 모드로 보기' : '다크 모드로 보기';
+  try { localStorage.setItem('itjima-theme', t); } catch(e) {}
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+/* 키보드 이동 */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const cur = flat.findIndex(s => s.id === document.querySelector('.nav-item.active')?.dataset.id);
+  const next = e.key === 'ArrowDown'
+    ? Math.min(cur + 1, flat.length - 1)
+    : Math.max(cur - 1, 0);
+  select(flat[next].id);
+});
+
+/* 초기화 */
+let savedTheme = 'light', savedScreen = flat[0].id;
+try {
+  savedTheme = localStorage.getItem('itjima-theme') || 'light';
+  const s = localStorage.getItem('itjima-screen');
+  if (s && flat.some(f => f.id === s)) savedScreen = s;
+} catch(e) {}
+setTheme(savedTheme);
+select(savedScreen);
+</script>
+</body>
+</html>

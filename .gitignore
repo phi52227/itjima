@@ -1,0 +1,12 @@
+*.iml
+.claude/settings.local.json
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+/app/schemas
